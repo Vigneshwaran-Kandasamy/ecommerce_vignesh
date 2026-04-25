@@ -69,4 +69,35 @@ class ProductRepositoryTest {
         assertThat(p.getCreatedAt()).isNotNull();
         assertThat(p.getUpdatedAt()).isNotNull();
     }
+
+    private Product withType(String sku, String type, String subType) {
+        Product p = newProduct(sku, true);
+        p.setProductType(type);
+        p.setProductSubType(subType);
+        return p;
+    }
+
+    @Test void findDistinctProductTypes_excludesNullAndBlankAndDeduplicates() {
+        repo.save(withType("PT-1", "Beverages", "Honey"));
+        repo.save(withType("PT-2", "Beverages", "Tea"));
+        repo.save(withType("PT-3", "Snacks", "Biscuit"));
+        repo.save(withType("PT-4", null, null));
+        repo.save(withType("PT-5", "", ""));
+
+        assertThat(repo.findDistinctProductTypes())
+            .containsExactly("Beverages", "Snacks");
+    }
+
+    @Test void findDistinctProductSubTypesByType_filtersByType() {
+        repo.save(withType("ST-1", "Beverages", "Honey"));
+        repo.save(withType("ST-2", "Beverages", "Tea"));
+        repo.save(withType("ST-3", "Snacks", "Biscuit"));
+
+        assertThat(repo.findDistinctProductSubTypesByType("Beverages"))
+            .containsExactly("Honey", "Tea");
+        assertThat(repo.findDistinctProductSubTypesByType("Snacks"))
+            .containsExactly("Biscuit");
+        assertThat(repo.findDistinctProductSubTypes())
+            .containsExactly("Biscuit", "Honey", "Tea");
+    }
 }

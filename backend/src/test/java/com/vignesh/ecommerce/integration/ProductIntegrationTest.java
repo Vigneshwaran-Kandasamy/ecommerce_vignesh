@@ -33,8 +33,12 @@ class ProductIntegrationTest {
     }
 
     private ProductRequest req(String sku, String name) {
+        return req(sku, name, "Beverages", "Honey");
+    }
+
+    private ProductRequest req(String sku, String name, String type, String subType) {
         return new ProductRequest(sku, name, "desc", 1500, 1200,
-            "INR", new BigDecimal("9.00"), new BigDecimal("9.00"), 5, "500 g", null, true);
+            "INR", new BigDecimal("9.00"), new BigDecimal("9.00"), 5, "500 g", type, subType, null, true);
     }
 
     @Test void create_get_update_delete_roundTrip() throws Exception {
@@ -91,7 +95,7 @@ class ProductIntegrationTest {
 
     @Test void inactiveProductHiddenFromPublicList() throws Exception {
         ProductRequest inactive = new ProductRequest("HID-1", "Hidden", null, 0, 0, "INR",
-            BigDecimal.ZERO, BigDecimal.ZERO, 0, null, null, false);
+            BigDecimal.ZERO, BigDecimal.ZERO, 0, null, null, null, null, false);
         mvc.perform(post("/api/admin/products")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(json.writeValueAsString(inactive)))
@@ -104,5 +108,39 @@ class ProductIntegrationTest {
         // Admin sees all
         mvc.perform(get("/api/admin/products"))
             .andExpect(jsonPath("$[?(@.sku=='HID-1')]").exists());
+    }
+
+    @Test void typeAndSubType_roundTripAndAreListedDistinct() throws Exception {
+        mvc.perform(post("/api/admin/products")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(req("T-1", "Honey 250ml", "Beverages", "Honey"))))
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.productType").value("Beverages"))
+            .andExpect(jsonPath("$.productSubType").value("Honey"));
+        mvc.perform(post("/api/admin/products")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(req("T-2", "Honey 500ml", "Beverages", "Honey"))))
+            .andExpect(status().isCreated());
+        mvc.perform(post("/api/admin/products")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(req("T-3", "Tea 100g", "Beverages", "Tea"))))
+            .andExpect(status().isCreated());
+
+        // Distinct list of types
+        mvc.perform(get("/api/admin/products/types"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.length()").value(1))
+            .andExpect(jsonPath("$[0]").value("Beverages"));
+
+        // Distinct sub-types filtered by type
+        mvc.perform(get("/api/admin/products/sub-types").param("type", "Beverages"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.length()").value(2))
+            .andExpect(jsonPath("$[0]").value("Honey"))
+            .andExpect(jsonPath("$[1]").value("Tea"));
+
+        // Without type, returns all distinct sub-types
+        mvc.perform(get("/api/admin/products/sub-types"))
+            .andExpect(jsonPath("$.length()").value(2));
     }
 }

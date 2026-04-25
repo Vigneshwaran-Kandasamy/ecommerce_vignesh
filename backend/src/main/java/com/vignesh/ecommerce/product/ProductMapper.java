@@ -19,6 +19,8 @@ final class ProductMapper {
             p.getSgstRate(),
             p.getStockQty(),
             p.getMeasurement(),
+            p.getProductType(),
+            p.getProductSubType(),
             p.getImageUrl(),
             p.isActive(),
             p.getCreatedAt(),
@@ -36,8 +38,16 @@ final class ProductMapper {
         p.setCgstRate(req.cgstRate() == null ? BigDecimal.ZERO : req.cgstRate());
         p.setSgstRate(req.sgstRate() == null ? BigDecimal.ZERO : req.sgstRate());
         p.setStockQty(req.stockQty());
-        p.setMeasurement(req.measurement() == null ? null : req.measurement().trim());
+        p.setMeasurement(blankToNull(req.measurement()));
+        p.setProductType(blankToNull(req.productType()));
+        p.setProductSubType(blankToNull(req.productSubType()));
         p.setImageUrl(req.imageUrl());
         p.setActive(req.active() == null ? true : req.active());
+    }
+
+    private static String blankToNull(String s) {
+        if (s == null) return null;
+        String t = s.trim();
+        return t.isEmpty() ? null : t;
     }
 }

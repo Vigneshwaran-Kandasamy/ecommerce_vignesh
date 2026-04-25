@@ -50,6 +50,12 @@ public class Product {
     @Column(length = 64)
     private String measurement;
 
+    @Column(name = "product_type", length = 120)
+    private String productType;
+
+    @Column(name = "product_sub_type", length = 120)
+    private String productSubType;
+
     @Column(name = "image_url", length = 1024)
     private String imageUrl;
 
@@ -106,6 +112,12 @@ public class Product {
 
     public String getMeasurement() { return measurement; }
     public void setMeasurement(String measurement) { this.measurement = measurement; }
+
+    public String getProductType() { return productType; }
+    public void setProductType(String productType) { this.productType = productType; }
+
+    public String getProductSubType() { return productSubType; }
+    public void setProductSubType(String productSubType) { this.productSubType = productSubType; }
 
     public String getImageUrl() { return imageUrl; }
     public void setImageUrl(String imageUrl) { this.imageUrl = imageUrl; }

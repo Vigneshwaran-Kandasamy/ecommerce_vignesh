@@ -10,6 +10,8 @@ export interface Product {
   sgstRate: number;
   stockQty: number;
   measurement: string | null;
+  productType: string | null;
+  productSubType: string | null;
   imageUrl: string | null;
   active: boolean;
   createdAt: string;

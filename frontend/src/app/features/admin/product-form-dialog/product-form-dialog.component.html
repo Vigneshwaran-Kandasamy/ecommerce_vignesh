@@ -49,6 +49,33 @@
       <textarea matInput formControlName="description" rows="3" maxlength="5000"></textarea>
     </mat-form-field>
 
+    <p class="section-label">Category</p>
+    <div class="row two">
+      <mat-form-field appearance="outline">
+        <mat-label>Type</mat-label>
+        <input matInput formControlName="productType" maxlength="120"
+               placeholder="e.g. Beverages, Electronics" [matAutocomplete]="typeAuto" />
+        <mat-autocomplete #typeAuto="matAutocomplete">
+          @for (t of filteredTypes(); track t) {
+            <mat-option [value]="t">{{ t }}</mat-option>
+          }
+        </mat-autocomplete>
+        <mat-hint>Top-level category &mdash; free text</mat-hint>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Sub-Type</mat-label>
+        <input matInput formControlName="productSubType" maxlength="120"
+               placeholder="e.g. Honey, Laptop" [matAutocomplete]="subTypeAuto" />
+        <mat-autocomplete #subTypeAuto="matAutocomplete">
+          @for (s of filteredSubTypes(); track s) {
+            <mat-option [value]="s">{{ s }}</mat-option>
+          }
+        </mat-autocomplete>
+        <mat-hint>Sub-category &mdash; suggestions filter by Type</mat-hint>
+      </mat-form-field>
+    </div>
+
     <p class="section-label">Pricing</p>
     <div class="row two">
       <mat-form-field appearance="outline">

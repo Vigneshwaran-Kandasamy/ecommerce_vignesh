@@ -26,7 +26,7 @@ class ProductControllerTest {
 
     private ProductDto sample(long id) {
         return new ProductDto(id, "SKU-" + id, "Name " + id, "desc", 1500, 1200, "INR",
-            new BigDecimal("9.00"), new BigDecimal("9.00"), 5, "500 g", null, true,
+            new BigDecimal("9.00"), new BigDecimal("9.00"), 5, "500 g", "Beverages", "Honey", null, true,
             Instant.parse("2024-01-01T00:00:00Z"), Instant.parse("2024-01-02T00:00:00Z"));
     }
 

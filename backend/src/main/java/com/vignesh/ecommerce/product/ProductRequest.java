@@ -24,6 +24,8 @@ public record ProductRequest(
     @DecimalMin("0.00") @DecimalMax("100.00") BigDecimal sgstRate,
     @Min(0) int stockQty,
     @Size(max = 64) String measurement,
+    @Size(max = 120) String productType,
+    @Size(max = 120) String productSubType,
     @Size(max = 1024) String imageUrl,
     Boolean active
 ) {}

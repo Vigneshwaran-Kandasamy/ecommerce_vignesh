@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, ViewChild, computed, inject } from 
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { startWith } from 'rxjs/operators';
+import { debounceTime, distinctUntilChanged, startWith, switchMap } from 'rxjs/operators';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -90,6 +90,8 @@ export class ProductFormDialogComponent {
     stockQty: [this.data.product?.stockQty ?? 0, [Validators.required, Validators.min(0)]],
     measurementQty: [this.parsedMeasurement().qty, [Validators.min(0)]],
     measurementUnit: [this.parsedMeasurement().unit, [Validators.maxLength(16)]],
+    productType: [this.data.product?.productType ?? '', [Validators.maxLength(120)]],
+    productSubType: [this.data.product?.productSubType ?? '', [Validators.maxLength(120)]],
     imageUrl: [this.data.product?.imageUrl ?? ''],
     active: [this.data.product?.active ?? true],
   });
@@ -123,6 +125,46 @@ export class ProductFormDialogComponent {
     const q = (this.unitInput() ?? '').toString().trim().toLowerCase();
     if (!q) return this.commonUnits;
     return this.commonUnits.filter((u) => u.toLowerCase().includes(q));
+  });
+
+  // Type / Sub-Type autocomplete sources. Types are loaded once; sub-types
+  // re-fetch whenever the Type field settles on a new value (and fall back
+  // to the unfiltered list when Type is blank).
+  private readonly knownTypes = toSignal(this.products.listProductTypes(), { initialValue: [] as string[] });
+  private readonly typeInput = toSignal(
+    this.form.controls.productType.valueChanges.pipe(startWith(this.form.controls.productType.value)),
+    { initialValue: this.form.controls.productType.value },
+  );
+  private readonly subTypeInput = toSignal(
+    this.form.controls.productSubType.valueChanges.pipe(startWith(this.form.controls.productSubType.value)),
+    { initialValue: this.form.controls.productSubType.value },
+  );
+  private readonly knownSubTypes = toSignal(
+    this.form.controls.productType.valueChanges.pipe(
+      startWith(this.form.controls.productType.value),
+      debounceTime(150),
+      distinctUntilChanged(),
+      switchMap((t) => this.products.listProductSubTypes(t).pipe(
+        // Swallow errors so the autocomplete keeps working even if the
+        // lookup endpoint is briefly unavailable.
+        startWith([] as string[]),
+      )),
+    ),
+    { initialValue: [] as string[] },
+  );
+
+  readonly filteredTypes = computed(() => {
+    const q = (this.typeInput() ?? '').toString().trim().toLowerCase();
+    const all = this.knownTypes();
+    if (!q) return all;
+    return all.filter((t) => t.toLowerCase().includes(q));
+  });
+
+  readonly filteredSubTypes = computed(() => {
+    const q = (this.subTypeInput() ?? '').toString().trim().toLowerCase();
+    const all = this.knownSubTypes();
+    if (!q) return all;
+    return all.filter((s) => s.toLowerCase().includes(q));
   });
 
   selectedCurrency(): string {
@@ -172,6 +214,8 @@ export class ProductFormDialogComponent {
       sgstRate: Number(v.sgstRate) || 0,
       stockQty: Math.round(Number(v.stockQty)),
       measurement: this.composeMeasurement(v.measurementQty, v.measurementUnit),
+      productType: v.productType?.trim() || null,
+      productSubType: v.productSubType?.trim() || null,
       imageUrl: v.imageUrl?.trim() || null,
       active: v.active,
     };

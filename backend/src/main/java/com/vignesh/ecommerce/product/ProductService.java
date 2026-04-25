@@ -67,4 +67,16 @@ public class ProductService {
         }
         repo.deleteById(id);
     }
+
+    @Transactional(readOnly = true)
+    public List<String> listProductTypes() {
+        return repo.findDistinctProductTypes();
+    }
+
+    @Transactional(readOnly = true)
+    public List<String> listProductSubTypes(String type) {
+        String t = type == null ? null : type.trim();
+        if (t == null || t.isEmpty()) return repo.findDistinctProductSubTypes();
+        return repo.findDistinctProductSubTypesByType(t);
+    }
 }

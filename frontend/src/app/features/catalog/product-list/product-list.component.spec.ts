@@ -19,6 +19,7 @@ describe('ProductListComponent', () => {
     id: 1, sku: 'S-1', name: 'Widget', description: null,
     mrpCents: 1500, sellPriceCents: 1200, currency: 'INR',
     cgstRate: 0, sgstRate: 0, stockQty: 3, measurement: null,
+    productType: null, productSubType: null,
     imageUrl: null, active: true,
     createdAt: '2024-01-01T00:00:00Z', updatedAt: '2024-01-02T00:00:00Z',
   };

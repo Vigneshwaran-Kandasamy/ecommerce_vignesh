@@ -15,6 +15,8 @@ public record ProductDto(
     BigDecimal sgstRate,
     int stockQty,
     String measurement,
+    String productType,
+    String productSubType,
     String imageUrl,
     boolean active,
     Instant createdAt,

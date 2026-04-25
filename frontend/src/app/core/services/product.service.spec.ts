@@ -19,6 +19,7 @@ describe('ProductService', () => {
     id: 1, sku: 'S-1', name: 'Item', description: null,
     mrpCents: 1000, sellPriceCents: 900, currency: 'INR',
     cgstRate: 0, sgstRate: 0, stockQty: 5, measurement: null,
+    productType: null, productSubType: null,
     imageUrl: null, active: true,
     createdAt: '2024-01-01T00:00:00Z', updatedAt: '2024-01-02T00:00:00Z',
   };
@@ -58,7 +59,8 @@ describe('ProductService', () => {
     const body: ProductRequest = {
       name: 'New', description: null, mrpCents: 100, sellPriceCents: 80,
       currency: 'INR', cgstRate: 0, sgstRate: 0, stockQty: 1,
-      measurement: null, imageUrl: null, active: true,
+      measurement: null, productType: 'Beverages', productSubType: 'Honey',
+      imageUrl: null, active: true,
     };
     service.create(body).subscribe();
     const req = http.expectOne(adminBase);
@@ -88,5 +90,30 @@ describe('ProductService', () => {
     expect(req.request.method).toBe('POST');
     expect(req.request.body instanceof FormData).toBeTrue();
     req.flush({ url: '/u/x.png', filename: 'x.png', size: 2, contentType: 'image/png' });
+  });
+
+  it('listProductTypes() GETs /api/admin/products/types', () => {
+    service.listProductTypes().subscribe((res) => expect(res).toEqual(['Beverages', 'Snacks']));
+    const req = http.expectOne(`${adminBase}/types`);
+    expect(req.request.method).toBe('GET');
+    req.flush(['Beverages', 'Snacks']);
+  });
+
+  it('listProductSubTypes() without type GETs /api/admin/products/sub-types', () => {
+    service.listProductSubTypes().subscribe((res) => expect(res).toEqual(['Honey']));
+    const req = http.expectOne((r) =>
+      r.url === `${adminBase}/sub-types` && !r.params.has('type'),
+    );
+    expect(req.request.method).toBe('GET');
+    req.flush(['Honey']);
+  });
+
+  it('listProductSubTypes(type) appends ?type= filter', () => {
+    service.listProductSubTypes('Beverages').subscribe((res) => expect(res).toEqual(['Honey']));
+    const req = http.expectOne((r) =>
+      r.url === `${adminBase}/sub-types` && r.params.get('type') === 'Beverages',
+    );
+    expect(req.request.method).toBe('GET');
+    req.flush(['Honey']);
   });
 });

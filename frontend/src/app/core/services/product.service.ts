@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
@@ -40,5 +40,15 @@ export class ProductService {
     const form = new FormData();
     form.append('file', file);
     return this.http.post<UploadResponse>(this.uploadsBase, form);
+  }
+
+  listProductTypes(): Observable<string[]> {
+    return this.http.get<string[]>(`${this.adminBase}/types`);
+  }
+
+  listProductSubTypes(type?: string | null): Observable<string[]> {
+    let params = new HttpParams();
+    if (type && type.trim()) params = params.set('type', type.trim());
+    return this.http.get<string[]>(`${this.adminBase}/sub-types`, { params });
   }
 }
