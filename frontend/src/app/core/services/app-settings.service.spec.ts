@@ -36,6 +36,7 @@ describe('AppSettingsService', () => {
       brandName: 'Acme', brandLogoUrl: '/u/logo.png', faviconUrl: null,
       brandFont: 'Roboto', brandFontSize: 18,
       brandColor: '#1a73e8', brandLogoSize: 32,
+      brandLogoShape: 'circle',
     });
     expect(service.brandName()).toBe('Acme');
     expect(service.brandLogoUrl()).toBe('/u/logo.png');
@@ -43,6 +44,7 @@ describe('AppSettingsService', () => {
     expect(service.brandFontSize()).toBe(18);
     expect(service.brandColor()).toBe('#1a73e8');
     expect(service.brandLogoSize()).toBe(32);
+    expect(service.brandLogoShape()).toBe('circle');
   });
 
   it('update() PUTs and refreshes the signal', () => {
@@ -50,6 +52,7 @@ describe('AppSettingsService', () => {
       brandName: 'New', brandLogoUrl: null, faviconUrl: null,
       brandFont: 'Inter', brandFontSize: 20,
       brandColor: '#ff0000', brandLogoSize: 28,
+      brandLogoShape: 'rounded-md' as const,
     };
     service.update(req).subscribe();
     const r = http.expectOne(adminUrl);
@@ -61,6 +64,7 @@ describe('AppSettingsService', () => {
     expect(service.brandFontSize()).toBe(20);
     expect(service.brandColor()).toBe('#ff0000');
     expect(service.brandLogoSize()).toBe(28);
+    expect(service.brandLogoShape()).toBe('rounded-md');
   });
 
   it('uploadBranding() sends multipart with kind', () => {

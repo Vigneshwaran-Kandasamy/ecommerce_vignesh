@@ -8,12 +8,14 @@ import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
+import { MatSelectModule } from '@angular/material/select';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 
 import { AppSettingsService } from '../../../core/services/app-settings.service';
 import { ImageUploadCropComponent, ImageUploader } from '../../../shared/image-upload-crop/image-upload-crop.component';
 import { FONT_CATALOG, FontOption, ensureGoogleFontLoaded, fontStackFor } from '../../../core/branding/font-catalog';
+import { BrandLogoShape } from '../../../core/models/app-settings.model';
 import { DOCUMENT } from '@angular/common';
 
 @Component({
@@ -22,7 +24,7 @@ import { DOCUMENT } from '@angular/common';
   imports: [
     CommonModule, ReactiveFormsModule,
     MatFormFieldModule, MatInputModule, MatButtonModule, MatIconModule,
-    MatAutocompleteModule, MatSnackBarModule, MatProgressBarModule,
+    MatAutocompleteModule, MatSelectModule, MatSnackBarModule, MatProgressBarModule,
     ImageUploadCropComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -45,7 +47,16 @@ export class BrandingComponent implements OnInit {
   readonly minLogoSize = 24;
   readonly maxLogoSize = 40;
   readonly defaultBrandColor = '#111827';
+  readonly defaultLogoShape: BrandLogoShape = 'square';
   readonly fonts: readonly FontOption[] = FONT_CATALOG;
+  readonly logoShapes: ReadonlyArray<{ value: BrandLogoShape; label: string }> = [
+    { value: 'square',     label: 'Square' },
+    { value: 'rounded-sm', label: 'Rounded \u2014 small' },
+    { value: 'rounded-md', label: 'Rounded \u2014 medium' },
+    { value: 'rounded-lg', label: 'Rounded \u2014 large' },
+    { value: 'pill',       label: 'Pill' },
+    { value: 'circle',     label: 'Circle' },
+  ];
 
   readonly form = this.fb.nonNullable.group({
     brandName: ['', [Validators.required, Validators.maxLength(120)]],
@@ -55,6 +66,7 @@ export class BrandingComponent implements OnInit {
     brandFontSize: [16, [Validators.min(this.minFontSize), Validators.max(this.maxFontSize)]],
     brandColor: ['', [Validators.pattern(/^#[0-9a-fA-F]{6}$/)]],
     brandLogoSize: [32, [Validators.min(this.minLogoSize), Validators.max(this.maxLogoSize)]],
+    brandLogoShape: this.fb.nonNullable.control<BrandLogoShape>(this.defaultLogoShape),
   });
 
   // Live filter for the autocomplete font list, reacting to user typing.
@@ -84,6 +96,17 @@ export class BrandingComponent implements OnInit {
     return /^#[0-9a-fA-F]{6}$/.test(c) ? c : this.defaultBrandColor;
   });
 
+  private readonly logoShapeValue = toSignal(
+    this.form.controls.brandLogoShape.valueChanges.pipe(startWith(this.defaultLogoShape)),
+    { initialValue: this.defaultLogoShape },
+  );
+  private readonly logoUrlValue = toSignal(
+    this.form.controls.brandLogoUrl.valueChanges.pipe(startWith('')),
+    { initialValue: '' },
+  );
+  readonly previewShapeClass = computed(() => `logo-shape--${this.logoShapeValue()}`);
+  readonly previewLogoUrl = computed(() => (this.logoUrlValue() ?? '').trim() || null);
+
   // Logo: free-form crop. SVG bypasses cropping (vector); GIF accepted but
   // server rasterises (animated frames are flattened to first frame).
   readonly logoUploader: ImageUploader = (file) => this.settingsSvc.uploadBranding(file, 'logo');
@@ -108,6 +131,7 @@ export class BrandingComponent implements OnInit {
           brandFontSize: s.brandFontSize ?? 16,
           brandColor: s.brandColor ?? '',
           brandLogoSize: s.brandLogoSize ?? 32,
+          brandLogoShape: s.brandLogoShape ?? this.defaultLogoShape,
         });
         ensureGoogleFontLoaded(this.document, s.brandFont);
         this.loading.set(false);
@@ -156,6 +180,7 @@ export class BrandingComponent implements OnInit {
       brandFontSize: v.brandFontSize ?? null,
       brandColor: v.brandColor?.trim() || null,
       brandLogoSize: v.brandLogoSize ?? null,
+      brandLogoShape: v.brandLogoShape ?? null,
     }).subscribe({
       next: () => {
         this.saving.set(false);

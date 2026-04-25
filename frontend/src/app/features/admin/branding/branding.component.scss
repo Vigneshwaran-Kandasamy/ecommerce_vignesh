@@ -146,9 +146,72 @@
   }
 }
 
-.logo-size {
+.logo-row {
+  display: grid;
+  grid-template-columns: 160px 1fr auto;
+  gap: 12px;
+  align-items: center;
   margin-top: 12px;
-  width: 160px;
+
+  @media (max-width: 600px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.logo-size { width: 100%; }
+.logo-shape { width: 100%; }
+
+.shape-preview {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  background: var(--surface-sunken);
+  border: 1px dashed var(--border);
+  border-radius: var(--r-md);
+  min-height: 56px;
+
+  .label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  &__img,
+  &__placeholder {
+    display: inline-block;
+    height: 40px;
+    object-fit: contain;
+  }
+
+  &__img {
+    max-width: 120px;
+    width: auto;
+  }
+
+  &__placeholder {
+    width: 80px;
+    background: var(--brand-grad, linear-gradient(135deg, #6366f1, #8b5cf6));
+  }
+
+  &__img,
+  &__placeholder {
+    &.logo-shape--square     { border-radius: 0; }
+    &.logo-shape--rounded-sm { border-radius: 4px; }
+    &.logo-shape--rounded-md { border-radius: 8px; }
+    &.logo-shape--rounded-lg { border-radius: 16px; }
+    &.logo-shape--pill       { border-radius: 999px; }
+    &.logo-shape--circle {
+      aspect-ratio: 1 / 1;
+      width: auto;
+      object-fit: cover;
+      border-radius: 50%;
+    }
+  }
+
+  &__placeholder.logo-shape--circle { width: 40px; }
 }
 
 .font-preview {

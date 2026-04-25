@@ -39,6 +39,9 @@ public class AppSettings {
     @Column(name = "brand_logo_size")
     private Integer brandLogoSize;
 
+    @Column(name = "brand_logo_shape", length = 20)
+    private String brandLogoShape;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -78,6 +81,9 @@ public class AppSettings {
 
     public Integer getBrandLogoSize() { return brandLogoSize; }
     public void setBrandLogoSize(Integer brandLogoSize) { this.brandLogoSize = brandLogoSize; }
+
+    public String getBrandLogoShape() { return brandLogoShape; }
+    public void setBrandLogoShape(String brandLogoShape) { this.brandLogoShape = brandLogoShape; }
 
     public Instant getCreatedAt() { return createdAt; }
     public Instant getUpdatedAt() { return updatedAt; }

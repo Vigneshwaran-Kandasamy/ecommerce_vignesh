@@ -27,6 +27,7 @@ public class AppSettingsService {
         s.setBrandFontSize(req.brandFontSize());
         s.setBrandColor(blankToNull(req.brandColor()));
         s.setBrandLogoSize(req.brandLogoSize());
+        s.setBrandLogoShape(blankToNull(req.brandLogoShape()));
         return AppSettingsDto.from(repo.save(s));
     }
 

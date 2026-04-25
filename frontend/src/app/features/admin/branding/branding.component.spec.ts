@@ -20,6 +20,7 @@ const fullSettings = (over: Partial<AppSettings> = {}): AppSettings => ({
   brandName: 'Acme', brandLogoUrl: '/u/logo.png', faviconUrl: null,
   brandFont: 'Roboto', brandFontSize: 18,
   brandColor: '#1a73e8', brandLogoSize: 32,
+  brandLogoShape: 'circle',
   ...over,
 });
 
@@ -115,12 +116,14 @@ describe('BrandingComponent', () => {
       brandName: '  New  ',
       brandColor: '#abcdef',
       brandLogoSize: 36,
+      brandLogoShape: 'pill',
     });
     cmp.save();
     expect(stub.lastUpdate).toEqual(jasmine.objectContaining({
       brandName: 'New',
       brandColor: '#abcdef',
       brandLogoSize: 36,
+      brandLogoShape: 'pill',
     }));
   });
 
@@ -130,5 +133,16 @@ describe('BrandingComponent', () => {
     cmp.form.patchValue({ brandColor: '' });
     cmp.save();
     expect(stub.lastUpdate?.brandColor).toBeNull();
+  });
+
+  it('patches brandLogoShape from loaded settings, defaulting to square when null', () => {
+    const { cmp } = create();
+    stub.load$.next(fullSettings({ brandLogoShape: 'rounded-md' }));
+    expect(cmp.form.controls.brandLogoShape.value).toBe('rounded-md');
+
+    const f2 = TestBed.createComponent(BrandingComponent);
+    f2.detectChanges();
+    stub.load$.next(fullSettings({ brandLogoShape: null }));
+    expect(f2.componentInstance.form.controls.brandLogoShape.value).toBe('square');
   });
 });

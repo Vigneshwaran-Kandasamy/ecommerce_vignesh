@@ -107,15 +107,38 @@
       (uploaded)="onLogoUploaded($event)"
       (cleared)="onLogoCleared()" />
 
-    <mat-form-field appearance="outline" class="size logo-size">
-      <mat-label>Logo size (px)</mat-label>
-      <input matInput type="number" formControlName="brandLogoSize"
-             [min]="minLogoSize" [max]="maxLogoSize" step="1" />
-      @if (form.controls.brandLogoSize.hasError('min')
-        || form.controls.brandLogoSize.hasError('max')) {
-        <mat-error>Must be between {{ minLogoSize }} and {{ maxLogoSize }}</mat-error>
-      }
-    </mat-form-field>
+    <div class="logo-row">
+      <mat-form-field appearance="outline" class="size logo-size">
+        <mat-label>Logo size (px)</mat-label>
+        <input matInput type="number" formControlName="brandLogoSize"
+               [min]="minLogoSize" [max]="maxLogoSize" step="1" />
+        @if (form.controls.brandLogoSize.hasError('min')
+          || form.controls.brandLogoSize.hasError('max')) {
+          <mat-error>Must be between {{ minLogoSize }} and {{ maxLogoSize }}</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="logo-shape">
+        <mat-label>Logo shape</mat-label>
+        <mat-select formControlName="brandLogoShape">
+          @for (s of logoShapes; track s.value) {
+            <mat-option [value]="s.value">{{ s.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <div class="shape-preview" aria-hidden="true">
+        <span class="label">Preview</span>
+        @if (previewLogoUrl()) {
+          <img [src]="previewLogoUrl()!" alt=""
+               class="shape-preview__img"
+               [ngClass]="previewShapeClass()" />
+        } @else {
+          <span class="shape-preview__placeholder"
+                [ngClass]="previewShapeClass()"></span>
+        }
+      </div>
+    </div>
   </section>
 
   <section class="card">

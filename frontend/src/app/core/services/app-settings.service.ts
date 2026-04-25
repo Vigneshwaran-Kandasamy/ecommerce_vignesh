@@ -13,6 +13,7 @@ const DEFAULTS: AppSettings = {
   brandFontSize: null,
   brandColor: null,
   brandLogoSize: null,
+  brandLogoShape: null,
 };
 
 @Injectable({ providedIn: 'root' })
@@ -31,6 +32,7 @@ export class AppSettingsService {
   readonly brandFontSize = computed(() => this.settings().brandFontSize);
   readonly brandColor = computed(() => this.settings().brandColor);
   readonly brandLogoSize = computed(() => this.settings().brandLogoSize);
+  readonly brandLogoShape = computed(() => this.settings().brandLogoShape);
 
   load(): Observable<AppSettings> {
     return this.http

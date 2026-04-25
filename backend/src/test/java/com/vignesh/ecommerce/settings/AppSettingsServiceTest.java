@@ -45,7 +45,7 @@ class AppSettingsServiceTest {
         when(repo.save(any(AppSettings.class))).thenAnswer(inv -> inv.getArgument(0));
 
         AppSettingsRequest req = new AppSettingsRequest(
-            "  Acme Corp  ", "  ", "", "  ", null, "  ", null);
+            "  Acme Corp  ", "  ", "", "  ", null, "  ", null, "  ");
         AppSettingsDto out = service.update(req);
 
         ArgumentCaptor<AppSettings> cap = ArgumentCaptor.forClass(AppSettings.class);
@@ -57,6 +57,7 @@ class AppSettingsServiceTest {
         assertThat(out.brandFontSize()).isNull();
         assertThat(out.brandColor()).isNull();
         assertThat(out.brandLogoSize()).isNull();
+        assertThat(out.brandLogoShape()).isNull();
     }
 
     @Test void update_persistsBrandFontAndSize() {
@@ -67,7 +68,7 @@ class AppSettingsServiceTest {
         when(repo.save(any(AppSettings.class))).thenAnswer(inv -> inv.getArgument(0));
 
         AppSettingsRequest req = new AppSettingsRequest(
-            "Acme", null, null, "  Roboto  ", 22, null, null);
+            "Acme", null, null, "  Roboto  ", 22, null, null, null);
         AppSettingsDto out = service.update(req);
 
         ArgumentCaptor<AppSettings> cap = ArgumentCaptor.forClass(AppSettings.class);
@@ -86,7 +87,7 @@ class AppSettingsServiceTest {
         when(repo.save(any(AppSettings.class))).thenAnswer(inv -> inv.getArgument(0));
 
         AppSettingsRequest req = new AppSettingsRequest(
-            "Acme", null, null, null, null, "  #1A73E8  ", 36);
+            "Acme", null, null, null, null, "  #1A73E8  ", 36, null);
         AppSettingsDto out = service.update(req);
 
         ArgumentCaptor<AppSettings> cap = ArgumentCaptor.forClass(AppSettings.class);
@@ -95,5 +96,22 @@ class AppSettingsServiceTest {
         assertThat(cap.getValue().getBrandLogoSize()).isEqualTo(36);
         assertThat(out.brandColor()).isEqualTo("#1A73E8");
         assertThat(out.brandLogoSize()).isEqualTo(36);
+    }
+
+    @Test void update_persistsBrandLogoShape() {
+        AppSettings existing = new AppSettings();
+        existing.setId(AppSettings.SINGLETON_ID);
+        existing.setBrandName("Old");
+        when(repo.findById(AppSettings.SINGLETON_ID)).thenReturn(Optional.of(existing));
+        when(repo.save(any(AppSettings.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        AppSettingsRequest req = new AppSettingsRequest(
+            "Acme", null, null, null, null, null, null, "  circle  ");
+        AppSettingsDto out = service.update(req);
+
+        ArgumentCaptor<AppSettings> cap = ArgumentCaptor.forClass(AppSettings.class);
+        org.mockito.Mockito.verify(repo).save(cap.capture());
+        assertThat(cap.getValue().getBrandLogoShape()).isEqualTo("circle");
+        assertThat(out.brandLogoShape()).isEqualTo("circle");
     }
 }

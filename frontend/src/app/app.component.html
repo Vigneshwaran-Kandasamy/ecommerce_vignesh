@@ -2,7 +2,9 @@
   <div class="app-header__inner">
     <a routerLink="/" class="brand" aria-label="Home">
       @if (brandLogoUrl()) {
-        <img [src]="brandLogoUrl()!" [alt]="brandName()" class="brand__logo"
+        <img [src]="brandLogoUrl()!" [alt]="brandName()"
+             class="brand__logo"
+             [ngClass]="brandLogoShapeClass()"
              [style.height.px]="brandLogoSize()" />
       } @else {
         <span class="brand__mark" aria-hidden="true">
@@ -41,7 +43,9 @@
     <section class="footer-col footer-col--brand">
       <a routerLink="/" class="brand">
         @if (brandLogoUrl()) {
-          <img [src]="brandLogoUrl()!" [alt]="brandName()" class="brand__logo"
+          <img [src]="brandLogoUrl()!" [alt]="brandName()"
+               class="brand__logo"
+               [ngClass]="brandLogoShapeClass()"
                [style.height.px]="brandLogoSize()" />
         } @else {
           <span class="brand__mark" aria-hidden="true">

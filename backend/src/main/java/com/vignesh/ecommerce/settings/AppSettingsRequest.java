@@ -14,5 +14,8 @@ public record AppSettingsRequest(
     @Min(10) @Max(48) Integer brandFontSize,
     @Pattern(regexp = "^#[0-9a-fA-F]{6}$",
              message = "brandColor must be a 6-digit hex like #1a73e8") String brandColor,
-    @Min(24) @Max(40) Integer brandLogoSize
+    @Min(24) @Max(40) Integer brandLogoSize,
+    @Pattern(regexp = "^(square|rounded-sm|rounded-md|rounded-lg|pill|circle)$",
+             message = "brandLogoShape must be one of: square, rounded-sm, rounded-md, rounded-lg, pill, circle")
+    String brandLogoShape
 ) {}

@@ -46,6 +46,21 @@
     width: auto;
     max-width: 160px;
     object-fit: contain;
+
+    &.logo-shape--square     { border-radius: 0; }
+    &.logo-shape--rounded-sm { border-radius: 4px; }
+    &.logo-shape--rounded-md { border-radius: 8px; }
+    &.logo-shape--rounded-lg { border-radius: 16px; }
+    &.logo-shape--pill       { border-radius: 999px; }
+
+    /* Force a 1:1 frame and crop to fit so the result reads as a true circle
+       even when the source image is rectangular. */
+    &.logo-shape--circle {
+      aspect-ratio: 1 / 1;
+      width: auto;
+      object-fit: cover;
+      border-radius: 50%;
+    }
   }
 
   &__name {

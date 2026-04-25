@@ -35,7 +35,7 @@ class SettingsIntegrationTest {
 
     @Test void updateThenGet_persistsValues() throws Exception {
         AppSettingsRequest req = new AppSettingsRequest(
-            "Acme", "/u/logo.png", "/u/fav.ico", "Roboto", 18, "#1a73e8", 32);
+            "Acme", "/u/logo.png", "/u/fav.ico", "Roboto", 18, "#1a73e8", 32, "rounded-md");
         mvc.perform(put("/api/admin/settings")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(json.writeValueAsString(req)))
@@ -48,6 +48,7 @@ class SettingsIntegrationTest {
             .andExpect(jsonPath("$.brandFont").value("Roboto"))
             .andExpect(jsonPath("$.brandFontSize").value(18))
             .andExpect(jsonPath("$.brandColor").value("#1a73e8"))
-            .andExpect(jsonPath("$.brandLogoSize").value(32));
+            .andExpect(jsonPath("$.brandLogoSize").value(32))
+            .andExpect(jsonPath("$.brandLogoShape").value("rounded-md"));
     }
 }

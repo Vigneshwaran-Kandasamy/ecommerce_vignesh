@@ -28,6 +28,8 @@ export class AppComponent implements OnInit {
   readonly brandFontSize = this.settingsSvc.brandFontSize;
   readonly brandColor = this.settingsSvc.brandColor;
   readonly brandLogoSize = this.settingsSvc.brandLogoSize;
+  readonly brandLogoShape = this.settingsSvc.brandLogoShape;
+  readonly brandLogoShapeClass = computed(() => `logo-shape--${this.brandLogoShape() ?? 'square'}`);
   readonly brandFontStack = computed(() => fontStackFor(this.brandFont()));
   readonly currentYear = new Date().getFullYear();
 
