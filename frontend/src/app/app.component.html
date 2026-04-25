@@ -2,13 +2,17 @@
   <div class="app-header__inner">
     <a routerLink="/" class="brand" aria-label="Home">
       @if (brandLogoUrl()) {
-        <img [src]="brandLogoUrl()!" [alt]="brandName()" class="brand__logo" />
+        <img [src]="brandLogoUrl()!" [alt]="brandName()" class="brand__logo"
+             [style.height.px]="brandLogoSize()" />
       } @else {
         <span class="brand__mark" aria-hidden="true">
           <mat-icon class="mi-round">storefront</mat-icon>
         </span>
       }
-      <span class="brand__name">{{ brandName() }}</span>
+      <span class="brand__name"
+            [style.fontFamily]="brandFontStack()"
+            [style.fontSize.px]="brandFontSize()"
+            [style.color]="brandColor()">{{ brandName() }}</span>
     </a>
 
     <nav class="nav">
@@ -31,3 +35,75 @@
 <main class="container">
   <router-outlet />
 </main>
+
+<footer class="app-footer">
+  <div class="app-footer__inner">
+    <section class="footer-col footer-col--brand">
+      <a routerLink="/" class="brand">
+        @if (brandLogoUrl()) {
+          <img [src]="brandLogoUrl()!" [alt]="brandName()" class="brand__logo"
+               [style.height.px]="brandLogoSize()" />
+        } @else {
+          <span class="brand__mark" aria-hidden="true">
+            <mat-icon class="mi-round">storefront</mat-icon>
+          </span>
+        }
+        <span class="brand__name"
+              [style.fontFamily]="brandFontStack()"
+              [style.fontSize.px]="brandFontSize()"
+              [style.color]="brandColor()">{{ brandName() }}</span>
+      </a>
+      <p class="tagline">Curated electronics &amp; accessories, shipped fast.</p>
+    </section>
+
+    <section class="footer-col">
+      <h4>Company</h4>
+      <ul>
+        <li><a href="#">About Us</a></li>
+        <li><a href="#">Careers</a></li>
+        <li><a href="#">Our Story</a></li>
+      </ul>
+    </section>
+
+    <section class="footer-col">
+      <h4>Help</h4>
+      <ul>
+        <li><a href="#">Contact Us</a></li>
+        <li><a href="#">Shipping</a></li>
+        <li><a href="#">Returns</a></li>
+        <li><a href="#">FAQ</a></li>
+      </ul>
+    </section>
+
+    <section class="footer-col">
+      <h4>Legal</h4>
+      <ul>
+        <li><a href="#">Privacy Policy</a></li>
+        <li><a href="#">Terms of Service</a></li>
+        <li><a href="#">Cookie Policy</a></li>
+      </ul>
+    </section>
+
+    <section class="footer-col footer-col--social">
+      <h4>Connect with Us</h4>
+      <div class="social-links">
+        <a href="#" aria-label="Email us" class="social-icon">
+          <mat-icon class="mi-round">mail_outline</mat-icon>
+        </a>
+        <a href="#" aria-label="Call us" class="social-icon">
+          <mat-icon class="mi-round">phone</mat-icon>
+        </a>
+        <a href="#" aria-label="Chat with us" class="social-icon">
+          <mat-icon class="mi-round">chat_bubble_outline</mat-icon>
+        </a>
+        <a href="#" aria-label="Visit our blog" class="social-icon">
+          <mat-icon class="mi-round">language</mat-icon>
+        </a>
+      </div>
+    </section>
+  </div>
+
+  <div class="app-footer__bottom">
+    <span>&copy; {{ currentYear }} {{ brandName() }}. All rights reserved.</span>
+  </div>
+</footer>

@@ -44,7 +44,8 @@ class AppSettingsServiceTest {
         when(repo.findById(AppSettings.SINGLETON_ID)).thenReturn(Optional.of(existing));
         when(repo.save(any(AppSettings.class))).thenAnswer(inv -> inv.getArgument(0));
 
-        AppSettingsRequest req = new AppSettingsRequest("  Acme Corp  ", "  ", "");
+        AppSettingsRequest req = new AppSettingsRequest(
+            "  Acme Corp  ", "  ", "", "  ", null, "  ", null);
         AppSettingsDto out = service.update(req);
 
         ArgumentCaptor<AppSettings> cap = ArgumentCaptor.forClass(AppSettings.class);
@@ -52,5 +53,47 @@ class AppSettingsServiceTest {
         assertThat(cap.getValue().getBrandName()).isEqualTo("Acme Corp");
         assertThat(out.brandLogoUrl()).isNull();
         assertThat(out.faviconUrl()).isNull();
+        assertThat(out.brandFont()).isNull();
+        assertThat(out.brandFontSize()).isNull();
+        assertThat(out.brandColor()).isNull();
+        assertThat(out.brandLogoSize()).isNull();
+    }
+
+    @Test void update_persistsBrandFontAndSize() {
+        AppSettings existing = new AppSettings();
+        existing.setId(AppSettings.SINGLETON_ID);
+        existing.setBrandName("Old");
+        when(repo.findById(AppSettings.SINGLETON_ID)).thenReturn(Optional.of(existing));
+        when(repo.save(any(AppSettings.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        AppSettingsRequest req = new AppSettingsRequest(
+            "Acme", null, null, "  Roboto  ", 22, null, null);
+        AppSettingsDto out = service.update(req);
+
+        ArgumentCaptor<AppSettings> cap = ArgumentCaptor.forClass(AppSettings.class);
+        org.mockito.Mockito.verify(repo).save(cap.capture());
+        assertThat(cap.getValue().getBrandFont()).isEqualTo("Roboto");
+        assertThat(cap.getValue().getBrandFontSize()).isEqualTo(22);
+        assertThat(out.brandFont()).isEqualTo("Roboto");
+        assertThat(out.brandFontSize()).isEqualTo(22);
+    }
+
+    @Test void update_persistsBrandColorAndLogoSize() {
+        AppSettings existing = new AppSettings();
+        existing.setId(AppSettings.SINGLETON_ID);
+        existing.setBrandName("Old");
+        when(repo.findById(AppSettings.SINGLETON_ID)).thenReturn(Optional.of(existing));
+        when(repo.save(any(AppSettings.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        AppSettingsRequest req = new AppSettingsRequest(
+            "Acme", null, null, null, null, "  #1A73E8  ", 36);
+        AppSettingsDto out = service.update(req);
+
+        ArgumentCaptor<AppSettings> cap = ArgumentCaptor.forClass(AppSettings.class);
+        org.mockito.Mockito.verify(repo).save(cap.capture());
+        assertThat(cap.getValue().getBrandColor()).isEqualTo("#1A73E8");
+        assertThat(cap.getValue().getBrandLogoSize()).isEqualTo(36);
+        assertThat(out.brandColor()).isEqualTo("#1A73E8");
+        assertThat(out.brandLogoSize()).isEqualTo(36);
     }
 }

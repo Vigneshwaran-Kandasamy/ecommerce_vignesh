@@ -1,16 +1,20 @@
-import { ChangeDetectionStrategy, Component, OnInit, ViewChildren, QueryList, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, ViewChildren, QueryList, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { startWith } from 'rxjs';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
+import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { Observable } from 'rxjs';
 
 import { AppSettingsService } from '../../../core/services/app-settings.service';
 import { ImageUploadCropComponent, ImageUploader } from '../../../shared/image-upload-crop/image-upload-crop.component';
+import { FONT_CATALOG, FontOption, ensureGoogleFontLoaded, fontStackFor } from '../../../core/branding/font-catalog';
+import { DOCUMENT } from '@angular/common';
 
 @Component({
   selector: 'app-branding',
@@ -18,7 +22,7 @@ import { ImageUploadCropComponent, ImageUploader } from '../../../shared/image-u
   imports: [
     CommonModule, ReactiveFormsModule,
     MatFormFieldModule, MatInputModule, MatButtonModule, MatIconModule,
-    MatSnackBarModule, MatProgressBarModule,
+    MatAutocompleteModule, MatSnackBarModule, MatProgressBarModule,
     ImageUploadCropComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -29,16 +33,55 @@ export class BrandingComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly settingsSvc = inject(AppSettingsService);
   private readonly snack = inject(MatSnackBar);
+  private readonly document = inject(DOCUMENT);
 
   @ViewChildren(ImageUploadCropComponent) widgets?: QueryList<ImageUploadCropComponent>;
 
   readonly loading = signal(true);
   readonly saving = signal(false);
 
+  readonly minFontSize = 10;
+  readonly maxFontSize = 48;
+  readonly minLogoSize = 24;
+  readonly maxLogoSize = 40;
+  readonly defaultBrandColor = '#111827';
+  readonly fonts: readonly FontOption[] = FONT_CATALOG;
+
   readonly form = this.fb.nonNullable.group({
     brandName: ['', [Validators.required, Validators.maxLength(120)]],
     brandLogoUrl: [''],
     faviconUrl: [''],
+    brandFont: [''],
+    brandFontSize: [16, [Validators.min(this.minFontSize), Validators.max(this.maxFontSize)]],
+    brandColor: ['', [Validators.pattern(/^#[0-9a-fA-F]{6}$/)]],
+    brandLogoSize: [32, [Validators.min(this.minLogoSize), Validators.max(this.maxLogoSize)]],
+  });
+
+  // Live filter for the autocomplete font list, reacting to user typing.
+  private readonly fontQuery = toSignal(
+    this.form.controls.brandFont.valueChanges.pipe(startWith('')),
+    { initialValue: '' },
+  );
+  private readonly fontSizeValue = toSignal(
+    this.form.controls.brandFontSize.valueChanges.pipe(startWith(16)),
+    { initialValue: 16 },
+  );
+  readonly filteredFonts = computed<readonly FontOption[]>(() => {
+    const q = this.fontQuery().trim().toLowerCase();
+    if (!q) return this.fonts;
+    return this.fonts.filter((f) => f.name.toLowerCase().includes(q));
+  });
+
+  private readonly colorValue = toSignal(
+    this.form.controls.brandColor.valueChanges.pipe(startWith('')),
+    { initialValue: '' },
+  );
+
+  readonly previewStack = computed(() => fontStackFor(this.fontQuery()));
+  readonly previewSize = computed(() => this.fontSizeValue() || 16);
+  readonly previewColor = computed(() => {
+    const c = (this.colorValue() ?? '').trim();
+    return /^#[0-9a-fA-F]{6}$/.test(c) ? c : this.defaultBrandColor;
   });
 
   // Logo: free-form crop. SVG bypasses cropping (vector); GIF accepted but
@@ -61,7 +104,12 @@ export class BrandingComponent implements OnInit {
           brandName: s.brandName,
           brandLogoUrl: s.brandLogoUrl ?? '',
           faviconUrl: s.faviconUrl ?? '',
+          brandFont: s.brandFont ?? '',
+          brandFontSize: s.brandFontSize ?? 16,
+          brandColor: s.brandColor ?? '',
+          brandLogoSize: s.brandLogoSize ?? 32,
         });
+        ensureGoogleFontLoaded(this.document, s.brandFont);
         this.loading.set(false);
       },
       error: () => this.loading.set(false),
@@ -72,6 +120,22 @@ export class BrandingComponent implements OnInit {
   onLogoCleared(): void { this.form.patchValue({ brandLogoUrl: '' }); }
   onFaviconUploaded(url: string): void { this.form.patchValue({ faviconUrl: url }); }
   onFaviconCleared(): void { this.form.patchValue({ faviconUrl: '' }); }
+
+  /** Lazy-load the chosen Google Font so the live preview renders immediately. */
+  onFontSelected(name: string): void {
+    ensureGoogleFontLoaded(this.document, name);
+  }
+
+  /** Native color picker emits a 7-char hex; mirror it into the text field. */
+  onColorPicked(value: string): void {
+    this.form.controls.brandColor.setValue((value || '').toLowerCase());
+    this.form.controls.brandColor.markAsDirty();
+  }
+
+  clearBrandColor(): void {
+    this.form.controls.brandColor.setValue('');
+    this.form.controls.brandColor.markAsDirty();
+  }
 
   uploading(): boolean {
     return (this.widgets?.toArray() ?? []).some((w) => w.uploading() || !!w.pendingFile());
@@ -88,6 +152,10 @@ export class BrandingComponent implements OnInit {
       brandName: v.brandName.trim(),
       brandLogoUrl: v.brandLogoUrl?.trim() || null,
       faviconUrl: v.faviconUrl?.trim() || null,
+      brandFont: v.brandFont?.trim() || null,
+      brandFontSize: v.brandFontSize ?? null,
+      brandColor: v.brandColor?.trim() || null,
+      brandLogoSize: v.brandLogoSize ?? null,
     }).subscribe({
       next: () => {
         this.saving.set(false);

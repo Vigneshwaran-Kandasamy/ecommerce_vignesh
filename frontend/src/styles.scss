@@ -61,6 +61,10 @@
 html, body {
   height: 100%;
   margin: 0;
+  // Defense against full-bleed children using `width: 100vw`: when a
+  // vertical scrollbar appears, 100vw still includes the scrollbar gutter
+  // and would otherwise spawn a stray horizontal scrollbar.
+  overflow-x: clip;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
   -webkit-font-smoothing: antialiased;

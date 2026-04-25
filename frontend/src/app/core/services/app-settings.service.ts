@@ -9,6 +9,10 @@ const DEFAULTS: AppSettings = {
   brandName: 'My Store',
   brandLogoUrl: null,
   faviconUrl: null,
+  brandFont: null,
+  brandFontSize: null,
+  brandColor: null,
+  brandLogoSize: null,
 };
 
 @Injectable({ providedIn: 'root' })
@@ -23,6 +27,10 @@ export class AppSettingsService {
   readonly brandName = computed(() => this.settings().brandName);
   readonly brandLogoUrl = computed(() => this.settings().brandLogoUrl);
   readonly faviconUrl = computed(() => this.settings().faviconUrl);
+  readonly brandFont = computed(() => this.settings().brandFont);
+  readonly brandFontSize = computed(() => this.settings().brandFontSize);
+  readonly brandColor = computed(() => this.settings().brandColor);
+  readonly brandLogoSize = computed(() => this.settings().brandLogoSize);
 
   load(): Observable<AppSettings> {
     return this.http

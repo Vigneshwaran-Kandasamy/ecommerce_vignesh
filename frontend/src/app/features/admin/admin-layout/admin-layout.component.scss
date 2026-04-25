@@ -12,8 +12,10 @@
 }
 
 .admin-shell {
-  // Subtract the global app header height so the sidenav doesn't push it out.
-  min-height: calc(100vh - 64px);
+  // Subtract the global app header (64px) plus the 2px top + 2px bottom
+  // borders below so the shell fits exactly within the viewport without
+  // triggering a page-level vertical scrollbar.
+  min-height: calc(100vh - 64px - 4px);
   background: var(--surface-muted);
   // Visible borders so the admin canvas reads as a distinct surface.
   border-top: 2px solid var(--border);
@@ -35,7 +37,7 @@ $sidenav-left-inset: 16px;
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 0 0 0 $sidenav-left-inset;
+  padding: 12px 0 12px $sidenav-left-inset;
   border-bottom: 1px solid var(--border);
 
   .logo { color: var(--brand-600); font-size: 26px; width: 26px; height: 26px; }

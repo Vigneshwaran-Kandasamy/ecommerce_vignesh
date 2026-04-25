@@ -23,6 +23,10 @@ public class AppSettingsService {
         s.setBrandName(req.brandName().trim());
         s.setBrandLogoUrl(blankToNull(req.brandLogoUrl()));
         s.setFaviconUrl(blankToNull(req.faviconUrl()));
+        s.setBrandFont(blankToNull(req.brandFont()));
+        s.setBrandFontSize(req.brandFontSize());
+        s.setBrandColor(blankToNull(req.brandColor()));
+        s.setBrandLogoSize(req.brandLogoSize());
         return AppSettingsDto.from(repo.save(s));
     }
 

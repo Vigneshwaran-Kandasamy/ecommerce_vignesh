@@ -34,7 +34,8 @@ class SettingsIntegrationTest {
     }
 
     @Test void updateThenGet_persistsValues() throws Exception {
-        AppSettingsRequest req = new AppSettingsRequest("Acme", "/u/logo.png", "/u/fav.ico");
+        AppSettingsRequest req = new AppSettingsRequest(
+            "Acme", "/u/logo.png", "/u/fav.ico", "Roboto", 18, "#1a73e8", 32);
         mvc.perform(put("/api/admin/settings")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(json.writeValueAsString(req)))
@@ -43,6 +44,10 @@ class SettingsIntegrationTest {
         mvc.perform(get("/api/settings"))
             .andExpect(jsonPath("$.brandName").value("Acme"))
             .andExpect(jsonPath("$.brandLogoUrl").value("/u/logo.png"))
-            .andExpect(jsonPath("$.faviconUrl").value("/u/fav.ico"));
+            .andExpect(jsonPath("$.faviconUrl").value("/u/fav.ico"))
+            .andExpect(jsonPath("$.brandFont").value("Roboto"))
+            .andExpect(jsonPath("$.brandFontSize").value(18))
+            .andExpect(jsonPath("$.brandColor").value("#1a73e8"))
+            .andExpect(jsonPath("$.brandLogoSize").value(32));
     }
 }

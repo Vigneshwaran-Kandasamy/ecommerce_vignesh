@@ -27,6 +27,18 @@ public class AppSettings {
     @Column(name = "favicon_url", length = 1024)
     private String faviconUrl;
 
+    @Column(name = "brand_font", length = 120)
+    private String brandFont;
+
+    @Column(name = "brand_font_size")
+    private Integer brandFontSize;
+
+    @Column(name = "brand_color", length = 9)
+    private String brandColor;
+
+    @Column(name = "brand_logo_size")
+    private Integer brandLogoSize;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -54,6 +66,18 @@ public class AppSettings {
 
     public String getFaviconUrl() { return faviconUrl; }
     public void setFaviconUrl(String faviconUrl) { this.faviconUrl = faviconUrl; }
+
+    public String getBrandFont() { return brandFont; }
+    public void setBrandFont(String brandFont) { this.brandFont = brandFont; }
+
+    public Integer getBrandFontSize() { return brandFontSize; }
+    public void setBrandFontSize(Integer brandFontSize) { this.brandFontSize = brandFontSize; }
+
+    public String getBrandColor() { return brandColor; }
+    public void setBrandColor(String brandColor) { this.brandColor = brandColor; }
+
+    public Integer getBrandLogoSize() { return brandLogoSize; }
+    public void setBrandLogoSize(Integer brandLogoSize) { this.brandLogoSize = brandLogoSize; }
 
     public Instant getCreatedAt() { return createdAt; }
     public Instant getUpdatedAt() { return updatedAt; }

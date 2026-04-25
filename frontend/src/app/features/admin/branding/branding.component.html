@@ -24,6 +24,69 @@
         <mat-error>Brand name is required</mat-error>
       }
     </mat-form-field>
+
+    <div class="typography-row">
+      <mat-form-field appearance="outline" class="font">
+        <mat-label>Font</mat-label>
+        <input matInput
+               formControlName="brandFont"
+               [matAutocomplete]="fontAuto"
+               placeholder="Search fonts\u2026"
+               maxlength="120" />
+        <mat-icon matSuffix class="mi-round">expand_more</mat-icon>
+        <mat-autocomplete #fontAuto="matAutocomplete"
+                          (optionSelected)="onFontSelected($event.option.value)">
+          @for (f of filteredFonts(); track f.name) {
+            <mat-option [value]="f.name">
+              <span [style.fontFamily]="f.stack">{{ f.name }}</span>
+              <small class="font-source"> &nbsp;\u00b7 {{ f.source }}</small>
+            </mat-option>
+          }
+        </mat-autocomplete>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="size">
+        <mat-label>Size (px)</mat-label>
+        <input matInput type="number" formControlName="brandFontSize"
+               [min]="minFontSize" [max]="maxFontSize" step="1" />
+        @if (form.controls.brandFontSize.hasError('min')
+          || form.controls.brandFontSize.hasError('max')) {
+          <mat-error>Must be between {{ minFontSize }} and {{ maxFontSize }}</mat-error>
+        }
+      </mat-form-field>
+    </div>
+
+    <div class="color-row">
+      <label class="color-swatch" title="Pick brand colour" aria-label="Pick brand colour">
+        <input type="color"
+               [value]="previewColor()"
+               (input)="onColorPicked($any($event.target).value)" />
+      </label>
+      <mat-form-field appearance="outline" class="color-hex" subscriptSizing="dynamic">
+        <mat-label>Brand colour (hex)</mat-label>
+        <input matInput formControlName="brandColor"
+               placeholder="#1a73e8" maxlength="7" autocomplete="off" />
+        @if (form.controls.brandColor.hasError('pattern')) {
+          <mat-error>Enter a 6-digit hex like #1a73e8</mat-error>
+        }
+      </mat-form-field>
+      <button mat-stroked-button type="button" class="color-clear"
+              [disabled]="!form.controls.brandColor.value"
+              (click)="clearBrandColor()">
+        <mat-icon class="mi-round">format_color_reset</mat-icon>
+        <span>Clear</span>
+      </button>
+
+      <div class="font-preview inline" aria-hidden="true">
+        <span class="label">Preview</span>
+        <span class="sample"
+              [style.fontFamily]="previewStack()"
+              [style.fontSize.px]="previewSize()"
+              [style.color]="previewColor()">
+          {{ form.controls.brandName.value || 'Your brand' }}
+        </span>
+      </div>
+    </div>
   </section>
 
   <section class="card">
@@ -43,6 +106,16 @@
       [uploader]="logoUploader"
       (uploaded)="onLogoUploaded($event)"
       (cleared)="onLogoCleared()" />
+
+    <mat-form-field appearance="outline" class="size logo-size">
+      <mat-label>Logo size (px)</mat-label>
+      <input matInput type="number" formControlName="brandLogoSize"
+             [min]="minLogoSize" [max]="maxLogoSize" step="1" />
+      @if (form.controls.brandLogoSize.hasError('min')
+        || form.controls.brandLogoSize.hasError('max')) {
+        <mat-error>Must be between {{ minLogoSize }} and {{ maxLogoSize }}</mat-error>
+      }
+    </mat-form-field>
   </section>
 
   <section class="card">
