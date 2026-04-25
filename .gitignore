@@ -16,6 +16,7 @@ backend/out/
 backend/bin/
 backend/**/build/
 backend/**/.gradle/
+backend/var/
 *.class
 
 # --- Node / Angular ---
@@ -30,3 +31,9 @@ yarn-error.log*
 # --- Logs ---
 *.log
 logs/
+
+# --- Playwright ---
+frontend/playwright-report/
+frontend/test-results/
+frontend/blob-report/
+frontend/playwright/.cache/
