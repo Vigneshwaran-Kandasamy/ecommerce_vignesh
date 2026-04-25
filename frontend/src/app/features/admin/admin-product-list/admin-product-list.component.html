@@ -1,0 +1,107 @@
+@if (loading()) {
+  <mat-progress-bar mode="indeterminate" class="top-bar" />
+}
+
+<section class="page-header">
+  <div>
+    <p class="eyebrow">Admin</p>
+    <h1>Products</h1>
+    <p class="subtitle">Manage your catalog &mdash; create, edit, or remove items.</p>
+  </div>
+  <button mat-flat-button color="primary" class="new-btn" (click)="openCreate()">
+    <mat-icon class="mi-round">add</mat-icon>
+    <span>New product</span>
+  </button>
+</section>
+
+<div class="table-card">
+  <table mat-table matSort [dataSource]="dataSource" class="full-width">
+    <ng-container matColumnDef="sku">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>SKU</th>
+      <td mat-cell *matCellDef="let p" class="mono">{{ p.sku }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="name">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Name</th>
+      <td mat-cell *matCellDef="let p">
+        <div class="name-cell">
+          @if (p.imageUrl) { <img [src]="p.imageUrl" [alt]="p.name" /> }
+          <div>
+            <div class="primary" [matTooltip]="p.name">{{ p.name }}</div>
+            <div class="secondary" [matTooltip]="p.description || ''">{{ p.description }}</div>
+          </div>
+        </div>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="mrp">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header="mrpCents">MRP</th>
+      <td mat-cell *matCellDef="let p" class="num">
+        @if (p.mrpCents > p.sellPriceCents) {
+          <span class="strike">{{ p.mrpCents | money: p.currency }}</span>
+        } @else {
+          {{ p.mrpCents | money: p.currency }}
+        }
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="sellPrice">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header="sellPriceCents">Sell price</th>
+      <td mat-cell *matCellDef="let p" class="num strong">{{ p.sellPriceCents | money: p.currency }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="gst">
+      <th mat-header-cell *matHeaderCellDef>GST %</th>
+      <td mat-cell *matCellDef="let p" class="num"
+          [matTooltip]="'CGST ' + p.cgstRate + '% + SGST ' + p.sgstRate + '%'">
+        {{ (+p.cgstRate + +p.sgstRate) | number: '1.0-2' }}%
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="stock">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header="stockQty">Stock</th>
+      <td mat-cell *matCellDef="let p" [class.low]="p.stockQty === 0">{{ p.stockQty }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="measurement">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Measurement</th>
+      <td mat-cell *matCellDef="let p" class="muted">{{ p.measurement || '\u2014' }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="active">
+      <th mat-header-cell *matHeaderCellDef>Status</th>
+      <td mat-cell *matCellDef="let p">
+        <span class="status" [class.status--off]="!p.active">
+          {{ p.active ? 'Active' : 'Hidden' }}
+        </span>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="actions">
+      <th mat-header-cell *matHeaderCellDef class="actions-col">Actions</th>
+      <td mat-cell *matCellDef="let p" class="actions-col">
+        <button mat-icon-button matTooltip="Edit" (click)="openEdit(p)">
+          <mat-icon class="mi-round">edit</mat-icon>
+        </button>
+        <button mat-icon-button matTooltip="Delete" (click)="delete(p)" class="danger">
+          <mat-icon class="mi-round">delete</mat-icon>
+        </button>
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="displayed"></tr>
+    <tr mat-row *matRowDef="let row; columns: displayed"></tr>
+
+    <tr class="empty-row" *matNoDataRow>
+      <td [attr.colspan]="displayed.length">
+        @if (loading()) { Loading&hellip; } @else { No products yet. Click "New product" to add one. }
+      </td>
+    </tr>
+  </table>
+
+  <mat-paginator
+    [pageSizeOptions]="[10, 25, 50]"
+    [pageSize]="10"
+    showFirstLastButtons
+    aria-label="Select page of products" />
+</div>

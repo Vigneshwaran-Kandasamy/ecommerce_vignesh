@@ -1,0 +1,74 @@
+@if (loading()) {
+  <mat-progress-bar mode="indeterminate" class="top-bar" />
+}
+
+<section class="page-header">
+  <div>
+    <p class="eyebrow">Admin</p>
+    <h1>Branding</h1>
+    <p class="subtitle">Set your store name, logo, and favicon. These show up in the storefront header and the browser tab.</p>
+  </div>
+</section>
+
+<form [formGroup]="form" (ngSubmit)="save()" class="branding-form">
+
+  <section class="card">
+    <header class="card-head">
+      <h2>Identity</h2>
+      <p>Shown in the toolbar at the top of every page.</p>
+    </header>
+    <mat-form-field appearance="outline" class="full">
+      <mat-label>Brand name</mat-label>
+      <input matInput formControlName="brandName" maxlength="120" />
+      @if (form.controls.brandName.hasError('required') && form.controls.brandName.touched) {
+        <mat-error>Brand name is required</mat-error>
+      }
+    </mat-form-field>
+  </section>
+
+  <section class="card">
+    <header class="card-head">
+      <h2>Logo</h2>
+      <p>Shown next to the brand name. Resized server-side to fit 240 &times; 80 px.</p>
+    </header>
+    <app-image-upload-crop
+      [aspectRatio]="null"
+      [acceptedMimeTypes]="logoMimes"
+      [acceptedExtensions]="logoExts"
+      [bypassCropMimeTypes]="logoBypassCrop"
+      [maxBytes]="3 * 1024 * 1024"
+      [initialUrl]="form.controls.brandLogoUrl.value || null"
+      [hint]="'PNG, JPG, SVG, or GIF \u2014 up to 3 MB'"
+      [dropzoneHeight]="160"
+      [uploader]="logoUploader"
+      (uploaded)="onLogoUploaded($event)"
+      (cleared)="onLogoCleared()" />
+  </section>
+
+  <section class="card">
+    <header class="card-head">
+      <h2>Favicon</h2>
+      <p>The icon in the browser tab. Resized server-side to 64 &times; 64 px.</p>
+    </header>
+    <app-image-upload-crop
+      [aspectRatio]="1"
+      [acceptedMimeTypes]="faviconMimes"
+      [acceptedExtensions]="faviconExts"
+      [bypassCropMimeTypes]="faviconBypassCrop"
+      [maxBytes]="3 * 1024 * 1024"
+      [initialUrl]="form.controls.faviconUrl.value || null"
+      [hint]="'PNG, JPG, or ICO \u2014 up to 3 MB'"
+      [dropzoneHeight]="160"
+      [uploader]="faviconUploader"
+      (uploaded)="onFaviconUploaded($event)"
+      (cleared)="onFaviconCleared()" />
+  </section>
+
+  <div class="actions">
+    <button mat-flat-button color="primary" type="submit"
+            [disabled]="form.invalid || uploading() || saving()">
+      <mat-icon class="mi-round">save</mat-icon>
+      <span>{{ saving() ? 'Saving\u2026' : 'Save changes' }}</span>
+    </button>
+  </div>
+</form>

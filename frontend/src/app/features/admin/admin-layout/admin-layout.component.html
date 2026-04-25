@@ -1,0 +1,36 @@
+<mat-sidenav-container class="admin-shell" [hasBackdrop]="!isDesktop()">
+  <mat-sidenav
+    #sidenav
+    class="admin-sidenav"
+    [mode]="isDesktop() ? 'side' : 'over'"
+    [opened]="isDesktop()"
+    [disableClose]="isDesktop()">
+    <div class="sidenav-header">
+      <mat-icon class="mi-round logo">admin_panel_settings</mat-icon>
+      <span class="title">Admin</span>
+    </div>
+    <mat-nav-list class="nav-list">
+      @for (item of nav; track item.link) {
+        <a mat-list-item
+           [routerLink]="item.link"
+           routerLinkActive="active"
+           (click)="closeIfMobile()">
+          <mat-icon matListItemIcon class="mi-round">{{ item.icon }}</mat-icon>
+          <span matListItemTitle>{{ item.label }}</span>
+        </a>
+      }
+    </mat-nav-list>
+  </mat-sidenav>
+
+  <mat-sidenav-content class="admin-main">
+    @if (!isDesktop()) {
+      <div class="mobile-bar">
+        <button mat-icon-button (click)="sidenav.toggle()" aria-label="Open menu">
+          <mat-icon class="mi-round">menu</mat-icon>
+        </button>
+        <span class="mobile-title">Admin</span>
+      </div>
+    }
+    <router-outlet />
+  </mat-sidenav-content>
+</mat-sidenav-container>

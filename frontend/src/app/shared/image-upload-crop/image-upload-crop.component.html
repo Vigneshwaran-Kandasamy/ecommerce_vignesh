@@ -1,0 +1,63 @@
+<section class="image-section">
+  @if (pendingFile()) {
+    <div class="cropper-wrap">
+      <div class="cropper-stage">
+        <img #cropImg alt="Image to crop" />
+      </div>
+      <div class="cropper-controls">
+        <div class="control-group">
+          <span class="control-label">Zoom</span>
+          <button mat-icon-button type="button" matTooltip="Zoom out" (click)="zoomOut()">
+            <mat-icon class="mi-round">remove</mat-icon>
+          </button>
+          <button mat-icon-button type="button" matTooltip="Reset" (click)="resetTransform()">
+            <mat-icon class="mi-round">refresh</mat-icon>
+          </button>
+          <button mat-icon-button type="button" matTooltip="Zoom in" (click)="zoomIn()">
+            <mat-icon class="mi-round">add</mat-icon>
+          </button>
+        </div>
+      </div>
+      <div class="cropper-actions">
+        <span class="cropper-hint">Drag the image inside the frame &mdash; scroll / pinch to zoom</span>
+        <span class="spacer"></span>
+        <button mat-button type="button" (click)="cancelCrop()">Cancel</button>
+        <button mat-flat-button color="primary" type="button"
+                [disabled]="!cropperReady()" (click)="applyCrop()">
+          Apply crop
+        </button>
+      </div>
+    </div>
+  } @else {
+    <div
+      class="dropzone"
+      [class.has-image]="!!imagePreview()"
+      [class.uploading]="uploading()"
+      [style.height.px]="dropzoneHeight"
+      (click)="fileInput.click()"
+      (drop)="onFileDropped($event)"
+      (dragover)="onDragOver($event)">
+      @if (imagePreview()) {
+        <img [src]="imagePreview()!" alt="Image preview" />
+        <button mat-icon-button type="button" class="remove"
+                (click)="$event.stopPropagation(); removeImage()" matTooltip="Remove image">
+          <mat-icon class="mi-round">close</mat-icon>
+        </button>
+      } @else if (uploading()) {
+        <mat-spinner diameter="36" />
+        <p>Uploading\u2026</p>
+      } @else {
+        <mat-icon class="mi-round dz-icon">cloud_upload</mat-icon>
+        <p class="dz-primary">Click or drop an image</p>
+        @if (hint) { <p class="dz-secondary">{{ hint }}</p> }
+      }
+      <input #fileInput type="file" [accept]="acceptedMimeTypes.join(',')"
+             hidden (change)="onFileSelected($event)" />
+    </div>
+  }
+  @if (uploadError()) {
+    <p class="upload-error">
+      <mat-icon class="mi-round">error_outline</mat-icon> {{ uploadError() }}
+    </p>
+  }
+</section>

@@ -1,0 +1,130 @@
+<h2 mat-dialog-title>
+  <mat-icon class="mi-round">{{ isEdit ? 'edit' : 'add_circle' }}</mat-icon>
+  {{ isEdit ? 'Edit product' : 'New product' }}
+</h2>
+
+<form [formGroup]="form" (ngSubmit)="submit()">
+  <mat-dialog-content>
+
+    <!-- Image upload + crop + preview (shared widget). -->
+    <app-image-upload-crop
+      [aspectRatio]="cropAspectRatio"
+      [acceptedMimeTypes]="['image/jpeg', 'image/png']"
+      [acceptedExtensions]="['jpg', 'jpeg', 'png']"
+      [maxBytes]="10 * 1024 * 1024"
+      [initialUrl]="data.product?.imageUrl ?? null"
+      [hint]="'JPG or PNG \u2014 cropped to 4:3, up to 10 MB'"
+      [uploader]="productImageUploader"
+      (uploaded)="onImageUploaded($event)"
+      (cleared)="onImageCleared()" />
+
+    <div class="row two">
+      <mat-form-field appearance="outline">
+        <mat-label>SKU</mat-label>
+        <input matInput formControlName="sku" [placeholder]="isEdit ? '' : 'Auto-generated on save'" />
+        <mat-icon matSuffix class="mi-round" matTooltip="SKU is generated automatically when you save">auto_awesome</mat-icon>
+        <mat-hint>{{ isEdit ? 'SKU is read-only after creation' : 'Leave blank \u2014 we\u2019ll generate one' }}</mat-hint>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Currency</mat-label>
+        <mat-select formControlName="currency">
+          @for (c of currencies; track c.code) {
+            <mat-option [value]="c.code">{{ c.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    <mat-form-field appearance="outline" class="full">
+      <mat-label>Name</mat-label>
+      <input matInput formControlName="name" maxlength="255" />
+      @if (form.controls.name.hasError('required') && form.controls.name.touched) {
+        <mat-error>Name is required</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full">
+      <mat-label>Description</mat-label>
+      <textarea matInput formControlName="description" rows="3" maxlength="5000"></textarea>
+    </mat-form-field>
+
+    <p class="section-label">Pricing</p>
+    <div class="row two">
+      <mat-form-field appearance="outline">
+        <mat-label>Actual price (MRP)</mat-label>
+        <input matInput type="number" formControlName="mrp" min="0" step="0.01" />
+        <span matTextPrefix>{{ selectedCurrency() === 'INR' ? '\u20B9' : selectedCurrency() }}&nbsp;</span>
+        <mat-hint>Struck-through on storefront</mat-hint>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Sell price</mat-label>
+        <input matInput type="number" formControlName="sellPrice" min="0" step="0.01" />
+        <span matTextPrefix>{{ selectedCurrency() === 'INR' ? '\u20B9' : selectedCurrency() }}&nbsp;</span>
+        <mat-hint>Charged at checkout (excl. GST)</mat-hint>
+      </mat-form-field>
+    </div>
+
+    <div class="row two">
+      <mat-form-field appearance="outline">
+        <mat-label>Quantity</mat-label>
+        <input matInput type="number" formControlName="measurementQty" min="0" step="any" placeholder="e.g. 500" />
+        <mat-hint>Net qty per pack \u2014 e.g. 500, 1, 12</mat-hint>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Measurement</mat-label>
+        <input matInput formControlName="measurementUnit" maxlength="16"
+               placeholder="g, kg, ml, L, pcs..." [matAutocomplete]="unitAuto" />
+        <mat-autocomplete #unitAuto="matAutocomplete">
+          @for (u of filteredUnits(); track u) {
+            <mat-option [value]="u">{{ u }}</mat-option>
+          }
+        </mat-autocomplete>
+        <mat-hint>Unit of measure</mat-hint>
+      </mat-form-field>
+    </div>
+
+    <p class="section-label">Tax (GST)</p>
+    <div class="row three">
+      <mat-form-field appearance="outline">
+        <mat-label>CGST %</mat-label>
+        <input matInput type="number" formControlName="cgstRate" min="0" max="100" step="0.01" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>SGST %</mat-label>
+        <input matInput type="number" formControlName="sgstRate" min="0" max="100" step="0.01" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Total GST</mat-label>
+        <input matInput type="text" [value]="totalGst() + ' %'" readonly />
+        <mat-hint>CGST + SGST</mat-hint>
+      </mat-form-field>
+    </div>
+
+    <p class="section-label">Inventory</p>
+    <mat-form-field appearance="outline" class="full">
+      <mat-label>Stock quantity</mat-label>
+      <input matInput type="number" formControlName="stockQty" min="0" />
+      <mat-hint>How many units are in stock</mat-hint>
+      @if (form.controls.stockQty.invalid && form.controls.stockQty.touched) {
+        <mat-error>Must be a non-negative integer</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-slide-toggle formControlName="active" color="primary">
+      Active &mdash; visible in storefront
+    </mat-slide-toggle>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" [mat-dialog-close]="undefined">Cancel</button>
+    <button mat-flat-button color="primary" type="submit"
+            [disabled]="form.invalid || imageWidget?.uploading() || !!imageWidget?.pendingFile()">
+      {{ isEdit ? 'Save changes' : 'Create product' }}
+    </button>
+  </mat-dialog-actions>
+</form>

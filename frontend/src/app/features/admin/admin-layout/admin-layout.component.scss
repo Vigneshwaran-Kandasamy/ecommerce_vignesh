@@ -1,0 +1,93 @@
+// AdminLayout sits inside the global <main class="container"> wrapper, which
+// clamps everything to max-width: 1240px and adds horizontal padding. Admin is
+// a full-bleed shell, so we opt out of those constraints here without having
+// to change the global stylesheet or the AppComponent template.
+:host {
+  display: block;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  margin-right: calc(50% - 50vw);
+  margin-top: calc(-1 * var(--s-5));
+  margin-bottom: calc(-1 * var(--s-5));
+}
+
+.admin-shell {
+  // Subtract the global app header height so the sidenav doesn't push it out.
+  min-height: calc(100vh - 64px);
+  background: var(--surface-muted);
+  // Visible borders so the admin canvas reads as a distinct surface.
+  border-top: 2px solid var(--border);
+  border-bottom: 2px solid var(--border);
+}
+
+.admin-sidenav {
+  width: 240px;
+  border-right: 2px solid var(--border);
+  background: var(--brand-50);
+}
+
+// Inset only the left edge so the sidenav content has breathing room
+// against the page edge while still touching the top, right (border) and
+// bottom of the sidenav surface.
+$sidenav-left-inset: 16px;
+
+.sidenav-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 0 0 $sidenav-left-inset;
+  border-bottom: 1px solid var(--border);
+
+  .logo { color: var(--brand-600); font-size: 26px; width: 26px; height: 26px; }
+  .title {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--text);
+  }
+}
+
+.nav-list {
+  padding: 0;
+
+  ::ng-deep .mat-mdc-list-item {
+    --mdc-list-list-item-label-text-color: var(--text);
+    --mdc-list-list-item-leading-icon-color: var(--text-muted);
+    --mdc-list-list-item-leading-icon-start-space: #{$sidenav-left-inset};
+    border-radius: 0;
+    margin: 0;
+  }
+
+  ::ng-deep .mat-mdc-list-item.active {
+    // Slightly darker amber so the active row stands out against the
+    // brand-50 sidenav background.
+    background: var(--brand-100);
+    --mdc-list-list-item-label-text-color: var(--brand-700, var(--brand-600));
+    --mdc-list-list-item-leading-icon-color: var(--brand-600);
+  }
+}
+
+.admin-main {
+  display: block;
+  background: var(--surface-muted);
+  // Visible right edge + inner breathing room so child pages don't touch
+  // the borders directly. The left edge gets a 1.5px gap so the page
+  // content doesn't sit flush against the sidenav border.
+  border-right: 2px solid var(--border);
+  padding: 16px clamp(16px, 3vw, 32px) 16px calc(clamp(16px, 3vw, 32px) + 1.5px);
+}
+
+.mobile-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+
+  .mobile-title {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+}

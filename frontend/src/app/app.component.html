@@ -1,0 +1,33 @@
+<header class="app-header">
+  <div class="app-header__inner">
+    <a routerLink="/" class="brand" aria-label="Home">
+      @if (brandLogoUrl()) {
+        <img [src]="brandLogoUrl()!" [alt]="brandName()" class="brand__logo" />
+      } @else {
+        <span class="brand__mark" aria-hidden="true">
+          <mat-icon class="mi-round">storefront</mat-icon>
+        </span>
+      }
+      <span class="brand__name">{{ brandName() }}</span>
+    </a>
+
+    <nav class="nav">
+      <a routerLink="/" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }">Shop</a>
+      <a routerLink="/admin/products" routerLinkActive="is-active">Admin</a>
+    </nav>
+
+    <div class="actions">
+      <button mat-icon-button aria-label="Cart" class="icon-btn">
+        <mat-icon class="mi-round">shopping_bag</mat-icon>
+      </button>
+      <a mat-flat-button color="primary" routerLink="/login" class="signin">
+        <mat-icon class="mi-round">login</mat-icon>
+        <span>Sign in</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <router-outlet />
+</main>
