@@ -38,7 +38,8 @@ class ProductIntegrationTest {
 
     private ProductRequest req(String sku, String name, String type, String subType) {
         return new ProductRequest(sku, name, "desc", 1500, 1200,
-            "INR", new BigDecimal("9.00"), new BigDecimal("9.00"), 5, "500 g", type, subType, null, true);
+            "INR", new BigDecimal("9.00"), new BigDecimal("9.00"), 5, "500 g", type, subType, null, true,
+            null, null, null, null, null, null, null);
     }
 
     @Test void create_get_update_delete_roundTrip() throws Exception {
@@ -95,7 +96,8 @@ class ProductIntegrationTest {
 
     @Test void inactiveProductHiddenFromPublicList() throws Exception {
         ProductRequest inactive = new ProductRequest("HID-1", "Hidden", null, 0, 0, "INR",
-            BigDecimal.ZERO, BigDecimal.ZERO, 0, null, null, null, null, false);
+            BigDecimal.ZERO, BigDecimal.ZERO, 0, null, null, null, null, false,
+            null, null, null, null, null, null, null);
         mvc.perform(post("/api/admin/products")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(json.writeValueAsString(inactive)))

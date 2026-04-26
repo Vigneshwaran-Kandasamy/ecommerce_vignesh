@@ -34,4 +34,12 @@ public class GlobalExceptionHandler {
         return ResponseEntity.badRequest()
             .body(ApiError.of(400, "Bad Request", "Validation failed", req.getRequestURI(), details));
     }
+
+    // Cross-field / mode-dependent rules that bean validation can't express
+    // (e.g. LOOSE requires baseUnit) are signalled with IllegalArgumentException.
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<ApiError> handleBadRequest(IllegalArgumentException ex, HttpServletRequest req) {
+        return ResponseEntity.badRequest()
+            .body(ApiError.of(400, "Bad Request", ex.getMessage(), req.getRequestURI()));
+    }
 }

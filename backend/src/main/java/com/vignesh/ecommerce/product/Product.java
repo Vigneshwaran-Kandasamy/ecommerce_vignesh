@@ -1,16 +1,24 @@
 package com.vignesh.ecommerce.product;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "products")
@@ -61,6 +69,40 @@ public class Product {
 
     @Column(nullable = false)
     private boolean active = true;
+
+    // --- Sale-mode driven fields (see docs/PRODUCT_SALES_MODES.md). ---
+    // saleMode defaults to EACH so existing rows behave unchanged.
+    @Enumerated(EnumType.STRING)
+    @Column(name = "sale_mode", nullable = false, length = 16)
+    private SaleMode saleMode = SaleMode.EACH;
+
+    // LOOSE-only columns. NULL for EACH / VARIANT.
+    @Column(name = "base_unit", length = 8)
+    private String baseUnit;
+
+    @Column(name = "price_per_base_unit_cents")
+    private Long pricePerBaseUnitCents;
+
+    @Column(name = "stock_base_qty")
+    private Long stockBaseQty;
+
+    @Column(name = "step_base_qty")
+    private Long stepBaseQty;
+
+    @Column(name = "max_step_count")
+    private Integer maxStepCount;
+
+    // Reserved for future "purchase pack" helper. Always null in v1.
+    @Column(name = "pack_base_qty")
+    private Long packBaseQty;
+
+    // VARIANT-only collection. Bidirectional with cascade so we can manage
+    // variants through the Product aggregate; orphanRemoval lets the service
+    // delete a variant by removing it from this list.
+    @OneToMany(mappedBy = "product", cascade = CascadeType.ALL,
+        orphanRemoval = true, fetch = FetchType.LAZY)
+    @OrderBy("sortOrder ASC, id ASC")
+    private List<ProductVariant> variants = new ArrayList<>();
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
@@ -124,6 +166,30 @@ public class Product {
 
     public boolean isActive() { return active; }
     public void setActive(boolean active) { this.active = active; }
+
+    public SaleMode getSaleMode() { return saleMode; }
+    public void setSaleMode(SaleMode saleMode) { this.saleMode = saleMode; }
+
+    public String getBaseUnit() { return baseUnit; }
+    public void setBaseUnit(String baseUnit) { this.baseUnit = baseUnit; }
+
+    public Long getPricePerBaseUnitCents() { return pricePerBaseUnitCents; }
+    public void setPricePerBaseUnitCents(Long v) { this.pricePerBaseUnitCents = v; }
+
+    public Long getStockBaseQty() { return stockBaseQty; }
+    public void setStockBaseQty(Long v) { this.stockBaseQty = v; }
+
+    public Long getStepBaseQty() { return stepBaseQty; }
+    public void setStepBaseQty(Long v) { this.stepBaseQty = v; }
+
+    public Integer getMaxStepCount() { return maxStepCount; }
+    public void setMaxStepCount(Integer v) { this.maxStepCount = v; }
+
+    public Long getPackBaseQty() { return packBaseQty; }
+    public void setPackBaseQty(Long v) { this.packBaseQty = v; }
+
+    public List<ProductVariant> getVariants() { return variants; }
+    public void setVariants(List<ProductVariant> variants) { this.variants = variants; }
 
     public Instant getCreatedAt() { return createdAt; }
     public Instant getUpdatedAt() { return updatedAt; }

@@ -32,12 +32,14 @@ class AdminProductControllerTest {
     private ProductDto sample(long id) {
         return new ProductDto(id, "SKU-" + id, "Name " + id, "desc", 1000, 900, "INR",
             BigDecimal.ZERO, BigDecimal.ZERO, 3, "1 kg", "Beverages", "Honey", null, true,
-            Instant.parse("2024-01-01T00:00:00Z"), Instant.parse("2024-01-02T00:00:00Z"));
+            Instant.parse("2024-01-01T00:00:00Z"), Instant.parse("2024-01-02T00:00:00Z"),
+            SaleMode.EACH, null, null, null, null, null, 900L, List.of());
     }
 
     private ProductRequest validRequest() {
         return new ProductRequest("MY-SKU", "Widget", "desc", 1000, 800,
-            "INR", BigDecimal.ZERO, BigDecimal.ZERO, 5, "500 g", "Beverages", "Honey", null, true);
+            "INR", BigDecimal.ZERO, BigDecimal.ZERO, 5, "500 g", "Beverages", "Honey", null, true,
+            null, null, null, null, null, null, null);
     }
 
     @Test void listAll_returnsAllProducts() throws Exception {
@@ -60,7 +62,8 @@ class AdminProductControllerTest {
     @Test void create_validationFailureReturns400() throws Exception {
         // name blank, currency wrong length
         ProductRequest bad = new ProductRequest(null, "", null, 0, 0, "X",
-            BigDecimal.ZERO, BigDecimal.ZERO, 0, null, null, null, null, true);
+            BigDecimal.ZERO, BigDecimal.ZERO, 0, null, null, null, null, true,
+            null, null, null, null, null, null, null);
         mvc.perform(post("/api/admin/products")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(json.writeValueAsString(bad)))

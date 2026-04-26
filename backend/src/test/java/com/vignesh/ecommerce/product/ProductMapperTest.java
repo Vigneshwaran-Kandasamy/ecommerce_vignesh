@@ -36,7 +36,8 @@ class ProductMapperTest {
     @Test void apply_defaultsCurrencyToInrWhenNull() {
         Product p = new Product();
         ProductRequest req = new ProductRequest(null, "n", null, 0, 0, null,
-            null, null, 0, null, null, null, null, null);
+            null, null, 0, null, null, null, null, null,
+            null, null, null, null, null, null, null);
         ProductMapper.apply(req, p);
         assertThat(p.getCurrency()).isEqualTo("INR");
         assertThat(p.getCgstRate()).isEqualByComparingTo("0.00");
@@ -47,7 +48,8 @@ class ProductMapperTest {
     @Test void apply_uppercasesCurrency() {
         Product p = new Product();
         ProductRequest req = new ProductRequest(null, "n", null, 0, 0, "usd",
-            BigDecimal.ZERO, BigDecimal.ZERO, 0, null, null, null, null, true);
+            BigDecimal.ZERO, BigDecimal.ZERO, 0, null, null, null, null, true,
+            null, null, null, null, null, null, null);
         ProductMapper.apply(req, p);
         assertThat(p.getCurrency()).isEqualTo("USD");
     }
@@ -55,7 +57,8 @@ class ProductMapperTest {
     @Test void apply_trimsMeasurement() {
         Product p = new Product();
         ProductRequest req = new ProductRequest(null, "n", null, 0, 0, "INR",
-            BigDecimal.ZERO, BigDecimal.ZERO, 0, "  1 kg  ", null, null, null, true);
+            BigDecimal.ZERO, BigDecimal.ZERO, 0, "  1 kg  ", null, null, null, true,
+            null, null, null, null, null, null, null);
         ProductMapper.apply(req, p);
         assertThat(p.getMeasurement()).isEqualTo("1 kg");
     }
@@ -64,7 +67,8 @@ class ProductMapperTest {
         Product p = new Product();
         p.setActive(false);
         ProductRequest req = new ProductRequest(null, "n", null, 0, 0, "INR",
-            BigDecimal.ZERO, BigDecimal.ZERO, 0, null, null, null, null, null);
+            BigDecimal.ZERO, BigDecimal.ZERO, 0, null, null, null, null, null,
+            null, null, null, null, null, null, null);
         ProductMapper.apply(req, p);
         assertThat(p.isActive()).isTrue();
     }
@@ -72,7 +76,8 @@ class ProductMapperTest {
     @Test void apply_trimsTypeAndSubTypeAndBlanksToNull() {
         Product p = new Product();
         ProductRequest req = new ProductRequest(null, "n", null, 0, 0, "INR",
-            BigDecimal.ZERO, BigDecimal.ZERO, 0, null, "  Beverages  ", "   ", null, true);
+            BigDecimal.ZERO, BigDecimal.ZERO, 0, null, "  Beverages  ", "   ", null, true,
+            null, null, null, null, null, null, null);
         ProductMapper.apply(req, p);
         assertThat(p.getProductType()).isEqualTo("Beverages");
         assertThat(p.getProductSubType()).isNull();
