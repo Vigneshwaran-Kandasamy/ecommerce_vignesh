@@ -76,32 +76,179 @@
       </mat-form-field>
     </div>
 
-    <p class="section-label">Pricing</p>
+    <p class="section-label">Sale mode</p>
+    <mat-button-toggle-group formControlName="saleMode" class="mode-toggle" hideSingleSelectionIndicator="true">
+      <mat-button-toggle value="EACH">
+        <mat-icon class="mi-round">inventory_2</mat-icon>
+        Each &mdash; pieces
+      </mat-button-toggle>
+      <mat-button-toggle value="LOOSE">
+        <mat-icon class="mi-round">scale</mat-icon>
+        Loose &mdash; by weight/volume
+      </mat-button-toggle>
+      <mat-button-toggle value="VARIANT">
+        <mat-icon class="mi-round">view_list</mat-icon>
+        Variants &mdash; pack sizes
+      </mat-button-toggle>
+    </mat-button-toggle-group>
+    <p class="hint-line">
+      @switch (mode()) {
+        @case ('EACH')    { Discrete countable items priced per piece (e.g. computers, books). }
+        @case ('LOOSE')   { Bulk goods sold by weight or volume in customer-chosen steps (e.g. pulses, oils). }
+        @case ('VARIANT') { Same item in multiple pack sizes \u2014 each row has its own price and stock (e.g. honey 250 ml / 500 ml / 1 L). }
+      }
+    </p>
+
+    @if (mode() === 'EACH') {
+      <p class="section-label">Pricing</p>
+      <div class="row two">
+        <mat-form-field appearance="outline">
+          <mat-label>Actual price (MRP)</mat-label>
+          <input matInput type="number" formControlName="mrp" min="0" step="0.01" />
+          <span matTextPrefix>{{ selectedCurrency() === 'INR' ? '\u20B9' : selectedCurrency() }}&nbsp;</span>
+          <mat-hint>Struck-through on storefront</mat-hint>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Sell price</mat-label>
+          <input matInput type="number" formControlName="sellPrice" min="0" step="0.01" />
+          <span matTextPrefix>{{ selectedCurrency() === 'INR' ? '\u20B9' : selectedCurrency() }}&nbsp;</span>
+          <mat-hint>Charged at checkout (excl. GST)</mat-hint>
+        </mat-form-field>
+      </div>
+
+      <p class="section-label">Inventory</p>
+      <mat-form-field appearance="outline" class="full">
+        <mat-label>Stock quantity</mat-label>
+        <input matInput type="number" formControlName="stockQty" min="0" />
+        <mat-hint>How many units are in stock</mat-hint>
+        @if (form.controls.stockQty.invalid && form.controls.stockQty.touched) {
+          <mat-error>Must be a non-negative integer</mat-error>
+        }
+      </mat-form-field>
+    }
+
+    @if (mode() === 'LOOSE') {
+      <ng-container formGroupName="loose">
+        <p class="section-label">Loose pricing</p>
+        <div class="row two">
+          <mat-form-field appearance="outline">
+            <mat-label>Base unit</mat-label>
+            <mat-select formControlName="baseUnit">
+              <mat-option value="g">Gram (g) \u2014 weight</mat-option>
+              <mat-option value="ml">Millilitre (ml) \u2014 volume</mat-option>
+            </mat-select>
+            <mat-hint>Smallest unit you weigh against</mat-hint>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Price per base unit</mat-label>
+            <input matInput type="number" formControlName="pricePerBaseUnit" min="0" step="0.0001" />
+            <span matTextPrefix>{{ selectedCurrency() === 'INR' ? '\u20B9' : selectedCurrency() }}&nbsp;</span>
+            <mat-hint>e.g. 0.06/g \u2192 \u20B960/kg</mat-hint>
+          </mat-form-field>
+        </div>
+
+        <div class="row three">
+          <mat-form-field appearance="outline">
+            <mat-label>Step quantity</mat-label>
+            <input matInput type="number" formControlName="stepBaseQty" min="1" step="1" />
+            <span matTextSuffix>&nbsp;{{ form.controls.loose.controls.baseUnit.value }}</span>
+            <mat-hint>Block size customer picks</mat-hint>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Stock on hand</mat-label>
+            <input matInput type="number" formControlName="stockBaseQty" min="0" step="1" />
+            <span matTextSuffix>&nbsp;{{ form.controls.loose.controls.baseUnit.value }}</span>
+            <mat-hint>Total inventory in base units</mat-hint>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Max steps</mat-label>
+            <input matInput type="number" formControlName="maxStepCount" min="1" step="1" />
+            <mat-hint>Cap on customer picker</mat-hint>
+          </mat-form-field>
+        </div>
+      </ng-container>
+    }
+
+    @if (mode() === 'VARIANT') {
+      <div class="section-row">
+        <p class="section-label">Variants</p>
+        <button mat-stroked-button type="button" class="add-variant" (click)="addVariant()">
+          <mat-icon class="mi-round">add</mat-icon> Add variant
+        </button>
+      </div>
+
+      @if (variantsArray.length === 0) {
+        <p class="empty-hint">No variants yet. Add at least one pack size (e.g. 250 ml, 500 ml, 1 L).</p>
+      }
+
+      <div class="variants-list" formArrayName="variants">
+        @for (vg of variantsArray.controls; track $index; let i = $index) {
+          <div class="variant-row" [formGroupName]="i">
+            <div class="variant-head">
+              <span class="variant-index">#{{ i + 1 }}</span>
+              <mat-form-field appearance="outline" class="grow">
+                <mat-label>Label</mat-label>
+                <input matInput formControlName="label" maxlength="120" placeholder="e.g. 500 ml" />
+                @if (vg.get('label')?.invalid && vg.get('label')?.touched) {
+                  <mat-error>Label is required</mat-error>
+                }
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>SKU</mat-label>
+                <input matInput formControlName="sku" maxlength="64" placeholder="auto" />
+              </mat-form-field>
+              <button mat-icon-button type="button" color="warn"
+                      matTooltip="Remove this variant" (click)="removeVariant(i)">
+                <mat-icon class="mi-round">delete</mat-icon>
+              </button>
+            </div>
+            <div class="row three">
+              <mat-form-field appearance="outline">
+                <mat-label>MRP</mat-label>
+                <input matInput type="number" formControlName="mrp" min="0" step="0.01" />
+                <span matTextPrefix>{{ selectedCurrency() === 'INR' ? '\u20B9' : selectedCurrency() }}&nbsp;</span>
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Sell price</mat-label>
+                <input matInput type="number" formControlName="sellPrice" min="0" step="0.01" />
+                <span matTextPrefix>{{ selectedCurrency() === 'INR' ? '\u20B9' : selectedCurrency() }}&nbsp;</span>
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Stock</mat-label>
+                <input matInput type="number" formControlName="stockQty" min="0" step="1" />
+              </mat-form-field>
+            </div>
+            <div class="row three">
+              <mat-form-field appearance="outline">
+                <mat-label>Measurement</mat-label>
+                <input matInput formControlName="measurement" maxlength="64" placeholder="e.g. 500 ml" />
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Sort order</mat-label>
+                <input matInput type="number" formControlName="sortOrder" step="1" />
+              </mat-form-field>
+              <mat-slide-toggle formControlName="active" color="primary" class="variant-active">
+                Active
+              </mat-slide-toggle>
+            </div>
+          </div>
+        }
+      </div>
+    }
+
     <div class="row two">
       <mat-form-field appearance="outline">
-        <mat-label>Actual price (MRP)</mat-label>
-        <input matInput type="number" formControlName="mrp" min="0" step="0.01" />
-        <span matTextPrefix>{{ selectedCurrency() === 'INR' ? '\u20B9' : selectedCurrency() }}&nbsp;</span>
-        <mat-hint>Struck-through on storefront</mat-hint>
-      </mat-form-field>
-
-      <mat-form-field appearance="outline">
-        <mat-label>Sell price</mat-label>
-        <input matInput type="number" formControlName="sellPrice" min="0" step="0.01" />
-        <span matTextPrefix>{{ selectedCurrency() === 'INR' ? '\u20B9' : selectedCurrency() }}&nbsp;</span>
-        <mat-hint>Charged at checkout (excl. GST)</mat-hint>
-      </mat-form-field>
-    </div>
-
-    <div class="row two">
-      <mat-form-field appearance="outline">
-        <mat-label>Quantity</mat-label>
+        <mat-label>Display quantity</mat-label>
         <input matInput type="number" formControlName="measurementQty" min="0" step="any" placeholder="e.g. 500" />
-        <mat-hint>Net qty per pack \u2014 e.g. 500, 1, 12</mat-hint>
+        <mat-hint>Optional label-only pack size</mat-hint>
       </mat-form-field>
 
       <mat-form-field appearance="outline">
-        <mat-label>Measurement</mat-label>
+        <mat-label>Display unit</mat-label>
         <input matInput formControlName="measurementUnit" maxlength="16"
                placeholder="g, kg, ml, L, pcs..." [matAutocomplete]="unitAuto" />
         <mat-autocomplete #unitAuto="matAutocomplete">
@@ -109,7 +256,7 @@
             <mat-option [value]="u">{{ u }}</mat-option>
           }
         </mat-autocomplete>
-        <mat-hint>Unit of measure</mat-hint>
+        <mat-hint>Shown next to the product name</mat-hint>
       </mat-form-field>
     </div>
 
@@ -131,16 +278,6 @@
         <mat-hint>CGST + SGST</mat-hint>
       </mat-form-field>
     </div>
-
-    <p class="section-label">Inventory</p>
-    <mat-form-field appearance="outline" class="full">
-      <mat-label>Stock quantity</mat-label>
-      <input matInput type="number" formControlName="stockQty" min="0" />
-      <mat-hint>How many units are in stock</mat-hint>
-      @if (form.controls.stockQty.invalid && form.controls.stockQty.touched) {
-        <mat-error>Must be a non-negative integer</mat-error>
-      }
-    </mat-form-field>
 
     <mat-slide-toggle formControlName="active" color="primary">
       Active &mdash; visible in storefront
